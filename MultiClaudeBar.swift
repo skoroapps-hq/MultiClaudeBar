@@ -20,6 +20,8 @@ struct Account: Identifiable {
     var sevenDay: Window?
     var error: String?
     var updated: Date?
+    var retryAfter: Date?   // set after HTTP 429; no requests before this time
+    var failures = 0        // consecutive 429s, for exponential backoff
 }
 
 // MARK: - Data access
@@ -106,6 +108,15 @@ enum Source {
         do {
             let (data, resp) = try await URLSession.shared.data(for: req)
             let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+            if code == 429 {
+                // Honor Retry-After if present, else back off 2, 4, 8… minutes, capped at 15.
+                let header = (resp as? HTTPURLResponse)?.value(forHTTPHeaderField: "Retry-After").flatMap(Double.init)
+                let wait = header ?? min(120 * pow(2, Double(a.failures)), 900)
+                a.failures += 1
+                a.retryAfter = Date().addingTimeInterval(max(wait, 60))
+                a.error = "Rate limited by Anthropic. Retrying at \(a.retryAfter!.formatted(date: .omitted, time: .shortened))."
+                return a
+            }
             guard code == 200 else {
                 a.error = code == 401 ? "Token rejected. Run Claude with this account to refresh it." : "HTTP \(code)"
                 return a
@@ -115,6 +126,8 @@ enum Source {
             a.sevenDay = window(j["seven_day"])
             a.error = nil
             a.updated = Date()
+            a.failures = 0
+            a.retryAfter = nil
         } catch {
             a.error = error.localizedDescription
         }
@@ -132,7 +145,7 @@ final class Store: ObservableObject {
 
     init() {
         refresh()
-        timer = Timer.scheduledTimer(withTimeInterval: 180, repeats: true) { [weak self] _ in
+        timer = Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.refresh() }
         }
     }
@@ -142,7 +155,9 @@ final class Store: ObservableObject {
     var avg7d: Double { average(accounts.compactMap { $0.sevenDay?.percent }) }
     private func average(_ v: [Double]) -> Double { v.isEmpty ? 0 : v.reduce(0, +) / Double(v.count) }
 
-    func refresh() {
+    /// Fetches accounts whose data is older than `minAge` seconds and that aren't
+    /// backing off after a 429. The usage endpoint is rate limited, so stay polite.
+    func refresh(minAge: TimeInterval = 0) {
         guard !loading else { return }
         loading = true
         let found = Source.discover()
@@ -151,7 +166,12 @@ final class Store: ObservableObject {
         Task {
             var results: [Account] = []
             await withTaskGroup(of: Account.self) { g in
-                for a in base { g.addTask { await Source.fetch(a) } }
+                let now = Date()
+                for a in base {
+                    if let r = a.retryAfter, r > now { continue }
+                    if let u = a.updated, now.timeIntervalSince(u) < minAge { continue }
+                    g.addTask { await Source.fetch(a) }
+                }
                 for await r in g { results.append(r) }
             }
             // Keep last good numbers if a refresh fails.
@@ -258,7 +278,7 @@ struct Popup: View {
         }
         .padding(14)
         .frame(width: 320)
-        .onAppear { store.refresh() }
+        .onAppear { store.refresh(minAge: 120) }
     }
 }
 
