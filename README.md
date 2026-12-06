@@ -1,8 +1,8 @@
-# SparkBars
+# MultiClaudeBar
 
 A tiny macOS menu bar app that shows your **Claude Code 5-hour and 7-day limit usage for every account** you have signed in on this Mac.
 
-If you juggle several Claude accounts with `CLAUDE_CONFIG_DIR` (one for work, one personal, one for a client…), SparkBars finds them all and shows them side by side.
+If you juggle several Claude accounts with `CLAUDE_CONFIG_DIR` (one for work, one personal, one for a client…), MultiClaudeBar finds them all and shows them side by side.
 
 ![Menu bar icon: normal, filling up, over 80%](docs/icon-states.png)
 
@@ -25,30 +25,30 @@ alias claudeWork='env CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude'
 
 ## How it works
 
-- Claude Code stores each account's login in the macOS Keychain under `Claude Code-credentials-<first 8 hex chars of sha256(config dir path)>`. SparkBars reads it with the built-in `/usr/bin/security` tool, which Claude Code has already been granted access to, so there are usually no Keychain prompts.
+- Claude Code stores each account's login in the macOS Keychain under `Claude Code-credentials-<first 8 hex chars of sha256(config dir path)>`. MultiClaudeBar reads it with the built-in `/usr/bin/security` tool, which Claude Code has already been granted access to, so there are usually no Keychain prompts.
 - It asks `https://api.anthropic.com/api/oauth/usage` for each account's numbers. This is the same source Claude Code's `/usage` screen uses.
-- **It only reads your login and never changes or refreshes it.** If an account hasn't been used for a few hours its token expires; SparkBars then tells you to run Claude Code with that account once, and keeps showing the last numbers it had.
+- **It only reads your login and never changes or refreshes it.** If an account hasn't been used for a few hours its token expires; MultiClaudeBar then tells you to run Claude Code with that account once, and keeps showing the last numbers it had.
 - Nothing is sent anywhere except to Anthropic's API, and nothing is stored on disk.
 
-> **Note:** the usage address is not officially documented by Anthropic and may change without notice. If it does, the popup will show an HTTP error until SparkBars is updated.
+> **Note:** the usage address is not officially documented by Anthropic and may change without notice. If it does, the popup will show an HTTP error until MultiClaudeBar is updated.
 
 ## Install
 
 Requires macOS 14 or later and the Xcode command line tools (`xcode-select --install`).
 
 ```sh
-git clone <repo-url> SparkBars
-cd SparkBars
+git clone <repo-url> MultiClaudeBar
+cd MultiClaudeBar
 ./build.sh
 ```
 
-`build.sh` builds a universal app (Apple Silicon + Intel), installs it to `~/Applications/SparkBars.app` and launches it. Run it again after pulling updates.
+`build.sh` builds a universal app (Apple Silicon + Intel), installs it to `~/Applications/MultiClaudeBar.app` and launches it. Run it again after pulling updates.
 
-To uninstall, quit SparkBars from its popup (power button) and delete `~/Applications/SparkBars.app`.
+To uninstall, quit MultiClaudeBar from its popup (power button) and delete `~/Applications/MultiClaudeBar.app`.
 
 ## Not affiliated
 
-SparkBars is an independent project, not made or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic.
+MultiClaudeBar is an independent project, not made or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic.
 
 ## License
 

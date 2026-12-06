@@ -1,4 +1,4 @@
-// SparkBars — menu bar icon showing Claude 5h / 7d limit usage for every
+// MultiClaudeBar — menu bar icon showing Claude 5h / 7d limit usage for every
 // local Claude Code account (each ~/.claude* config dir).
 import SwiftUI
 import ServiceManagement
@@ -310,7 +310,7 @@ func usageIcon(fiveHour: Double, sevenDay: Double) -> NSImage {
 }
 
 @main
-struct SparkBarsApp: App {
+struct MultiClaudeBarApp: App {
     @StateObject private var store = Store()
     var body: some Scene {
         MenuBarExtra {
