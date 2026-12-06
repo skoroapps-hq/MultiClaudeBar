@@ -6,7 +6,7 @@ If you juggle several Claude accounts with `CLAUDE_CONFIG_DIR` (one for work, on
 
 ![Menu bar icon: normal, filling up, over 80%](docs/icon-states.png)
 
-<!-- TODO: add docs/popup.png — a screenshot of the popup -->
+<img src="docs/popup.png" alt="MultiClaudeBar popup with three accounts" width="400">
 
 ## What it shows
 
