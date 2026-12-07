@@ -36,6 +36,12 @@ alias claudeWork='env CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude'
 
 Requires macOS 14 or later.
 
+### Homebrew
+
+```sh
+brew install skoroapps-hq/tap/multiclaudebar
+```
+
 ### Download
 
 Get `MultiClaudeBar-<version>.zip` from the [latest release](https://github.com/skoroapps-hq/MultiClaudeBar/releases/latest), unzip it, move `MultiClaudeBar.app` to your Applications folder and open it. The app is signed and notarized by Apple.

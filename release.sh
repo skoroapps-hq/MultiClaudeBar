@@ -26,3 +26,13 @@ spctl --assess --type execute --verbose "$APP"
 git tag "v$VERSION"
 git push origin "v$VERSION"
 gh release create "v$VERSION" "$ZIP" --title "MultiClaudeBar $VERSION" --generate-notes
+
+# Point the Homebrew cask at the new release.
+TAP_REPO="skoroapps-hq/homebrew-tap"
+CASK="Casks/multiclaudebar.rb"
+SHA256="$(shasum -a 256 "$ZIP" | cut -d' ' -f1)"
+FILE_SHA="$(gh api "repos/$TAP_REPO/contents/$CASK" --jq .sha)"
+NEW_CONTENT="$(gh api "repos/$TAP_REPO/contents/$CASK" --jq .content | base64 -d \
+  | sed -e "s/^  version \".*\"/  version \"$VERSION\"/" -e "s/^  sha256 \".*\"/  sha256 \"$SHA256\"/" | base64)"
+gh api -X PUT "repos/$TAP_REPO/contents/$CASK" -f message="multiclaudebar $VERSION" \
+  -f content="$NEW_CONTENT" -f sha="$FILE_SHA" --jq .commit.html_url
