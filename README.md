@@ -1,3 +1,5 @@
+<img src="icon/AppIcon-1024.png" alt="" width="128" align="right">
+
 # MultiClaudeBar
 
 A tiny macOS menu bar app that shows your **Claude Code 5-hour and 7-day limit usage for every account** you have signed in on this Mac.

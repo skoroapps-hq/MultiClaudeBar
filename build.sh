@@ -11,7 +11,8 @@ VERSION="${VERSION:-1.0}"
 
 APP="build/MultiClaudeBar.app"
 rm -rf build
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp icon/AppIcon.icns "$APP/Contents/Resources/"
 
 for arch in arm64 x86_64; do
   swiftc -O -parse-as-library -target $arch-apple-macos14 MultiClaudeBar.swift -o build/MultiClaudeBar-$arch
@@ -25,6 +26,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>MultiClaudeBar</string>
   <key>CFBundleIdentifier</key><string>com.skoroapps.MultiClaudeBar</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleExecutable</key><string>MultiClaudeBar</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
