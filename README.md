@@ -37,7 +37,7 @@ alias claudeWork='env CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude'
 Requires macOS 14 or later and the Xcode command line tools (`xcode-select --install`).
 
 ```sh
-git clone <repo-url> MultiClaudeBar
+git clone https://github.com/skoroapps-hq/MultiClaudeBar.git
 cd MultiClaudeBar
 ./build.sh
 ```
