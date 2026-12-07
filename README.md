@@ -34,7 +34,15 @@ alias claudeWork='env CLAUDE_CONFIG_DIR="$HOME/.claude-work" claude'
 
 ## Install
 
-Requires macOS 14 or later and the Xcode command line tools (`xcode-select --install`).
+Requires macOS 14 or later.
+
+### Download
+
+Get `MultiClaudeBar-<version>.zip` from the [latest release](https://github.com/skoroapps-hq/MultiClaudeBar/releases/latest), unzip it, move `MultiClaudeBar.app` to your Applications folder and open it. The app is signed and notarized by Apple.
+
+### Build from source
+
+Needs the Xcode command line tools (`xcode-select --install`).
 
 ```sh
 git clone https://github.com/skoroapps-hq/MultiClaudeBar.git
