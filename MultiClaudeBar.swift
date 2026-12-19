@@ -75,16 +75,20 @@ enum Source {
         return j["claudeAiOauth"] as? [String: Any]
     }
 
-    static let iso: ISO8601DateFormatter = {
+    static let isoFrac: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return f
     }()
+    static let iso = ISO8601DateFormatter()
+
+    /// The API has sent `resets_at` both with and without fractional seconds.
+    static func parseDate(_ s: String) -> Date? { isoFrac.date(from: s) ?? iso.date(from: s) }
 
     static func window(_ any: Any?) -> Window? {
         guard let w = any as? [String: Any] else { return nil }
         let pct = (w["utilization_precise"] as? Double) ?? (w["utilization"] as? Double) ?? 0
-        let reset = (w["resets_at"] as? String).flatMap { iso.date(from: $0) }
+        let reset = (w["resets_at"] as? String).flatMap(parseDate)
         return Window(percent: pct, resetsAt: reset)
     }
 
